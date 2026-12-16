@@ -7,7 +7,8 @@ class Folder < ApplicationRecord
 	recording_studio_recordable(
 		label: "Folder",
 		plural_label: "Folders",
-		root: true
+		root: false,
+		allowed_parent_types: ["Page"]
 	)
 
 	RecordingStudio.enable_capability(:accessible, on: self) if defined?(RecordingStudioAccessible)

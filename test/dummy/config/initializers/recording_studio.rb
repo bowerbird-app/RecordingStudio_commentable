@@ -2,7 +2,7 @@
 
 RecordingStudio.configure do |config|
   # Registered delegated_type recordables (strings or classes).
-  # API 1.15 declares AdminApi only when an admin root type is configured.
+  # API declares AdminApi only when an admin root type is configured.
   # This dummy has none, so AdminApi stays off the list. Listing it raises
   # MissingRecordableDeclaration at boot.
   host_types = [ "Workspace", "Folder", "Page", "RecordingStudioCommentable::Comment" ]

@@ -8,7 +8,7 @@ class RecordingStudioCommentableTest < Minitest::Test
   end
 
   def test_version
-    assert_equal "0.12.1", ::RecordingStudioCommentable::VERSION
+    assert_equal "0.13.0", ::RecordingStudioCommentable::VERSION
   end
 
   def test_engine_exists
@@ -83,7 +83,7 @@ class RecordingStudioCommentableTest < Minitest::Test
     assert_includes readme_source, "This Rails app exists to validate the Recording Studio addon template"
     assert_includes readme_source, "/recording_studio"
     assert_includes readme_source, "RecordingStudioApi::*"
-    assert_includes readme_source, "api_management_authorization_required = false"
+    assert_includes readme_source, 'config.root_type = "Page"'
   end
 
   def test_dummy_home_page_mentions_template_workflow

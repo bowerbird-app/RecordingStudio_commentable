@@ -390,7 +390,11 @@ class RecordingStudioCommentableSmokeTest < ActionDispatch::IntegrationTest
   end
 end
 
+require "recording_studio_api/test_helpers" if defined?(RecordingStudioApi)
+
 class CommentsApiTest < ActionDispatch::IntegrationTest
+  include RecordingStudioApi::TestHelpers if defined?(RecordingStudioApi::TestHelpers)
+
   setup do
     skip "recording_studio_api is not available" unless defined?(RecordingStudioApi)
 
@@ -419,7 +423,14 @@ class CommentsApiTest < ActionDispatch::IntegrationTest
     assert_equal %w[body], registration.writable_attributes
     assert_equal false, registration.auto_capability_actions
     assert registration.fields.key?("comment_count")
-    assert registration.relationships.key?("replies")
+    assert_equal "integer", registration.fields.fetch("comment_count").schema.fetch(:type)
+    assert_equal "string", registration.output_schema_for("body").fetch(:type)
+    assert_equal "string", registration.output_schema_for("author_display_name").fetch(:type)
+    replies = registration.relationships.fetch("replies")
+    assert_equal "string", replies.output_schema_for("body").fetch(:type)
+    assert_equal "string", replies.output_schema_for("author_display_name").fetch(:type)
+    assert_equal ["Comments"], registration.openapi[:tags]
+    assert_equal true, RecordingStudioApi.configuration.raise_on_untyped_output_fields
     assert_equal RecordingStudioCommentable::Api::Create,
                  RecordingStudioApi.resource_handler(RecordingStudioCommentable::Api::RECORDABLE_TYPE, :create)
     assert_equal RecordingStudioCommentable::Api::Update,
@@ -446,6 +457,7 @@ class CommentsApiTest < ActionDispatch::IntegrationTest
         params: { parent_id: @public_recording.id, include: "replies" },
         headers: bearer(@view_token)
     assert_response :success
+    assert_comment_output(:index)
     body = json_body
     assert_equal "comments", body.fetch("resource")
     records = body.fetch("records")
@@ -454,10 +466,18 @@ class CommentsApiTest < ActionDispatch::IntegrationTest
     assert sample.key?("comment_count")
     assert sample.key?("body")
 
+    get "/recording_studio_api/api/v1/comments",
+        params: { parent_id: @public_recording.id, count: true },
+        headers: bearer(@view_token)
+    assert_response :success
+    assert_comment_output(:index, count: true)
+    assert_kind_of Integer, json_body.fetch("total_count")
+
     show_id = sample.fetch("id")
     get "/recording_studio_api/api/v1/comments/#{show_id}", headers: bearer(@view_token)
     assert_response :success
     assert_equal show_id, json_body.fetch("id")
+    assert_comment_output(:show)
 
     post "/recording_studio_api/api/v1/comments",
          params: { parent_id: @public_recording.id, body: "API created comment" },
@@ -466,14 +486,28 @@ class CommentsApiTest < ActionDispatch::IntegrationTest
     assert_response :created
     created_id = json_body.fetch("id")
     assert_equal "API created comment", json_body.fetch("body")
+    assert_comment_output(:create)
 
-    post "/recording_studio_api/api/v1/comments",
-         params: { parent_id: created_id, body: "API reply" },
+    get "/recording_studio_api/api/v1/comments/#{created_id}/replies",
+        headers: bearer(@view_token)
+    assert_response :success
+    assert_comment_output(:index)
+
+    post "/recording_studio_api/api/v1/comments/#{created_id}/replies",
+         params: { body: "API reply" },
          headers: bearer(@edit_token),
          as: :json
     assert_response :created
+    reply_id = json_body.fetch("id")
     assert_equal created_id, json_body.fetch("parent_id")
     assert_equal "API reply", json_body.fetch("body")
+    assert_comment_output(:create)
+
+    get "/recording_studio_api/api/v1/comments/#{created_id}/replies/#{reply_id}",
+        headers: bearer(@view_token)
+    assert_response :success
+    assert_equal reply_id, json_body.fetch("id")
+    assert_comment_output(:show)
 
     patch "/recording_studio_api/api/v1/comments/#{created_id}",
           params: { body: "API updated comment" },
@@ -481,6 +515,7 @@ class CommentsApiTest < ActionDispatch::IntegrationTest
           as: :json
     assert_response :success
     assert_equal "API updated comment", json_body.fetch("body")
+    assert_comment_output(:update)
 
     delete "/recording_studio_api/api/v1/comments/#{created_id}", headers: bearer(@admin_token)
     assert_response :success
@@ -614,6 +649,11 @@ class CommentsApiTest < ActionDispatch::IntegrationTest
 
   def json_body
     JSON.parse(response.body)
+  end
+
+  def assert_comment_output(operation, count: false)
+    assert_equal true, RecordingStudioApi.configuration.raise_on_untyped_output_fields
+    assert_output_schema(RecordingStudioCommentable::Api::RECORDABLE_TYPE, operation, count: count)
   end
 
   def bearer(token)

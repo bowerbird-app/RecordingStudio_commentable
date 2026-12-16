@@ -3,11 +3,9 @@
 module RecordingStudioCommentable
   module Api
     class Create < RecordingStudioApi::Services::ResourceOperations::Create
-      def call
-        if (cached = cached_idempotent_response)
-          return cached
-        end
+      private
 
+      def create_record
         parent_recording = parent_recording_for_create
         authorize_access!(parent_recording, role: :edit)
         assert_commentable!(parent_recording)
@@ -20,15 +18,11 @@ module RecordingStudioCommentable
         Result.raise_for!(result)
 
         created_recording = RecordingStudioCommentable::Api.recording_for(result.value)
-        payload = {
+        {
           json: serialize_recording(created_recording, context: relationship_context_for([created_recording])),
           status: :created
         }
-        store_idempotent_response(payload)
-        payload
       end
-
-      private
 
       def assert_commentable!(recording)
         current = recording
