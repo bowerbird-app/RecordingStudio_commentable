@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.13.0] - 2026-12-16
+
+### Changed
+- Version `0.12.1` → `0.13.0`.
+- Comment API output types follow Recording Studio API `1.31`. `comment_count` is an integer on the field. `body` and `author_display_name` are strings on `output_keys` for the comment type and the `replies` relationship. The OpenAPI tag stays `Comments`. Response JSON is unchanged.
+- Comment create uses the API create hook. `Idempotency-Key` replay stays on Recording Studio API.
+- Dummy and development apps pin Recording Studio API `v1.31.0`. Recording Studio stays `v7.7.1`. Logs stays `v0.8.1`. Accessible, Trashable, Metrics, Admin, Moveable, Icons, and FlatPack stay on the `0.12.1` tags. API `1.31` still allows those versions.
+- The dummy sets `config.root_type = "Page"`. API `1.26` requires one root type per API and removes `api_management_authorization_required`. The folder is recorded under the admin-owned page so folder tokens use that Page root.
+
+### Upgrade notes
+- Install Commentable `0.13.0`. No Commentable migration. See [docs/UPGRADING.md](docs/UPGRADING.md).
+- Hosts that expose comments over the API need `recording_studio_api` `v1.31.0`. A field `openapi:` hash raises `ConfigurationError` at boot. Declare the type on the field or on `output_keys`.
+- Set `config.root_type`. Delete `api_management_authorization_required`.
+- API `1.31` adds no migration after `20261117000024_add_owner_to_recording_studio_api_api_clients`.
+
 ## [0.12.1] - 2026-11-18
 
 ### Changed
@@ -346,7 +361,8 @@ See [docs/UPGRADING.md](docs/UPGRADING.md).
 - Comprehensive README and documentation
 - Basic test suite with Minitest
 
-[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_commentable/compare/v0.12.1...HEAD
+[Unreleased]: https://github.com/bowerbird-app/RecordingStudio_commentable/compare/v0.13.0...HEAD
+[0.13.0]: https://github.com/bowerbird-app/RecordingStudio_commentable/compare/v0.12.1...v0.13.0
 [0.12.1]: https://github.com/bowerbird-app/RecordingStudio_commentable/compare/v0.12.0...v0.12.1
 [0.12.0]: https://github.com/bowerbird-app/RecordingStudio_commentable/compare/v0.11.1...v0.12.0
 [0.11.1]: https://github.com/bowerbird-app/RecordingStudio_commentable/compare/v0.11.0...v0.11.1

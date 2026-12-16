@@ -126,16 +126,25 @@ public_page.reload
 
 purge_recordings!([folder, quinn_page, admin_page, public_page])
 
-folder_recording = RecordingStudio.create_root_recording!(folder, actor: user)
 quinn_page_recording = RecordingStudio.create_root_recording!(quinn_page, actor: user)
 admin_page_recording = RecordingStudio.create_root_recording!(admin_page, actor: user)
 public_page_recording = RecordingStudio.create_root_recording!(public_page, actor: user)
-
-ensure_bootstrap_owner!(actor: user, recording: folder_recording)
-ensure_access_grant!(recording: folder_recording, actor: quinn, role: :edit, manager_actor: user)
+# API 1.26 accepts a token only on the API bound to its root type. The public
+# API is bound to Page. The folder lives under the admin page so a folder
+# token still uses that Page root.
+folder_recording = RecordingStudio.record!(
+  action: "created",
+  recordable: folder,
+  parent_recording: admin_page_recording,
+  root_recording: admin_page_recording,
+  actor: user
+).recording
 
 ensure_bootstrap_owner!(actor: quinn, recording: quinn_page_recording)
 ensure_bootstrap_owner!(actor: user, recording: admin_page_recording)
+# The folder is a child of the admin page, so Admin User already has access
+# through that page. Quinn still gets an edit grant on the folder itself.
+ensure_access_grant!(recording: folder_recording, actor: quinn, role: :edit, manager_actor: user)
 
 ensure_bootstrap_owner!(actor: user, recording: public_page_recording)
 ensure_access_grant!(recording: public_page_recording, actor: quinn, role: :edit, manager_actor: user)

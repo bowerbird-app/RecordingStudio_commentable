@@ -1,5 +1,44 @@
 # Upgrade Guide
 
+## Upgrading to 0.13.0
+
+No schema change in this gem. Comment API responses stay the same JSON.
+Recording Studio API `1.31` reads output types from `output_keys` and from
+fields. `details_schema` is create and update input only. A field that still
+passes `openapi:` raises `ConfigurationError` at boot.
+
+`comment_count` is an integer on the field. `body` and
+`author_display_name` are strings on `output_keys` for the comment type and
+for the `replies` relationship. The type-level OpenAPI tag stays
+`Comments`.
+
+Comment create uses the API create hook. `Idempotency-Key` replay stays on
+Recording Studio API. A registered create still replays the first response
+for that key without comparing the body.
+
+The dummy pins API `v1.31.0`. Companion pins stay on the `0.12.1` tags.
+API `1.31` still allows Recording Studio `>= 7.7.0`, `< 8.0`, Logs
+`>= 0.8.0`, `< 2.0`, and the other ranges this dummy already meets. No new
+API migration lands after
+`20261117000024_add_owner_to_recording_studio_api_api_clients`.
+
+### Upgrade steps
+
+1. Install Commentable `0.13.0`. No Commentable migration.
+2. Move `recording_studio_api` to `v1.31.0`. Leave Recording Studio on
+   `v7.7.1`, Logs on `v0.8.1`, and the other `0.12.1` companion pins unless
+   a later API gemspec raises those floors.
+3. Set `config.root_type` to the root recordable type whose keys call this
+   API. API `1.26` raises at boot when it is blank, and it removes
+   `api_management_authorization_required`. Delete that setting. A token is
+   accepted only for the API bound to its access point's root type. The
+   dummy binds `Page` and records the folder under a page.
+4. Hosts that copied API migration
+   `20261117000024_add_owner_to_recording_studio_api_api_clients` do not copy
+   another migration for `1.31.0`.
+5. API `1.12` and later still raise at boot when
+   `config/recording_studio_api.yml` is missing.
+
 ## Upgrading to 0.12.1
 
 No schema change in this gem. Dummy and development pins move to the

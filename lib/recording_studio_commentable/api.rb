@@ -5,7 +5,10 @@ module RecordingStudioCommentable
     RECORDABLE_TYPE = "RecordingStudioCommentable::Comment"
     OPERATIONS = %i[index show create update destroy].freeze
     WRITABLE_ATTRIBUTES = %i[body].freeze
-    OUTPUT_KEYS = %i[body author_display_name].freeze
+    OUTPUT_KEYS = {
+      body: { type: :string },
+      author_display_name: { type: :string }
+    }.freeze
     SERIALIZER = lambda { |comment, **|
       {
         body: comment.body,
@@ -19,7 +22,7 @@ module RecordingStudioCommentable
       comment_count: {
         resolver: COMMENT_COUNT,
         include: true,
-        openapi: { type: "integer" }
+        type: "integer"
       }
     }.freeze
 

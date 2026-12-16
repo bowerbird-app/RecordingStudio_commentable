@@ -35,7 +35,7 @@ Then open the app and sign in with:
 This dummy lets Recording Studio API clients provision so comment JSON tests can run.
 
 - `config.authorize_write` allows a write when an actor is present. `create_root_recording!` calls it before a root exists. Token tests still provision `RecordingStudioApi::*` clients inside `AccessCreationContext`.
-- Dummy `RecordingStudioApi` config sets `api_management_authorization_required = false`. Hosts should keep the API gem default unless they intentionally skip that check.
+- Dummy `RecordingStudioApi` config sets `config.root_type = "Page"`. API 1.26 requires one root type on every API and removed `api_management_authorization_required`. The folder is recorded under the admin-owned page so a folder token uses that Page root.
 
 ## Why This App Exists
 

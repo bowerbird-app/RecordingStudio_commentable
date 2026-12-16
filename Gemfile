@@ -12,7 +12,7 @@ gem "flat_pack", github: "bowerbird-app/flatpack", tag: "v0.1.378", require: fal
 gem "recording_studio", github: "bowerbird-app/RecordingStudio", tag: "v7.7.1"
 gem "recording_studio_accessible", github: "bowerbird-app/RecordingStudio_accessible", tag: "v0.54.0"
 gem "recording_studio_admin", github: "bowerbird-app/RecordingStudio_admin", tag: "v2.19.0", require: false
-gem "recording_studio_api", github: "bowerbird-app/RecordingStudio_api", tag: "v1.15.0", require: false
+gem "recording_studio_api", github: "bowerbird-app/RecordingStudio_api", tag: "v1.31.0", require: false
 gem "recording_studio_icons", github: "bowerbird-app/RecordingStudio_icons", tag: "v0.4.1", require: false
 # API requires Logs, which itself requires Recording Studio 7.
 gem "recording_studio_logs", github: "bowerbird-app/RecordingStudio_logs", tag: "v0.8.1", require: false

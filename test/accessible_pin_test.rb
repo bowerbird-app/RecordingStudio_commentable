@@ -28,7 +28,7 @@ class AccessiblePinTest < ActiveSupport::TestCase
   def test_root_and_dummy_gemfiles_pin_core_7_companions
     root = File.expand_path("..", __dir__)
     pins = {
-      'gem "recording_studio_api"' => 'tag: "v1.15.0"',
+      'gem "recording_studio_api"' => 'tag: "v1.31.0"',
       'gem "recording_studio_admin"' => 'tag: "v2.19.0"',
       'gem "recording_studio_moveable"' => 'tag: "v6.0.1"',
       'gem "recording_studio_icons"' => 'tag: "v0.4.1"',

@@ -26,7 +26,13 @@ class ApiTest < Minitest::Test
     assert_equal %w[body], registration.writable_attributes
     assert_equal false, registration.auto_capability_actions
     assert registration.fields.key?("comment_count")
-    assert registration.relationships.key?("replies")
+    assert_equal "integer", registration.fields.fetch("comment_count").schema.fetch(:type)
+    assert_equal "string", registration.output_schema_for("body").fetch(:type)
+    assert_equal "string", registration.output_schema_for("author_display_name").fetch(:type)
+    replies = registration.relationships.fetch("replies")
+    assert_equal "string", replies.output_schema_for("body").fetch(:type)
+    assert_equal "string", replies.output_schema_for("author_display_name").fetch(:type)
+    assert_equal ["Comments"], registration.openapi[:tags]
     assert_equal RecordingStudioCommentable::Api::Create,
                  RecordingStudioApi.resource_handler(RecordingStudioCommentable::Api::RECORDABLE_TYPE, :create)
     assert_equal RecordingStudioCommentable::Api::Update,
